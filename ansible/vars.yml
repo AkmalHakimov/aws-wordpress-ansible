@@ -1,0 +1,3 @@
+project_root: "{{ lookup('env', 'HOME') }}/Desktop/aws-wordpress-ansible"
+terraform_dir: "{{ project_root }}/terraform"
+aws_region: "us-east-1"

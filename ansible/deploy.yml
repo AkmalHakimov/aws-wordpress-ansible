@@ -1,0 +1,64 @@
+- name: Deploy AWS WordPress infrastructure with Terraform
+  hosts: local
+  gather_facts: false
+  vars_files:
+    - vars.yml
+
+  tasks:
+    - name: Check terraform version
+      command: terraform -version
+      register: terraform_version
+
+    - name: Show terraform version
+      debug:
+        var: terraform_version.stdout_lines
+
+    - name: Check aws cli version
+      command: aws --version
+      register: aws_version
+
+    - name: Show aws cli version
+      debug:
+        var: aws_version.stderr_lines
+
+    - name: Run terraform init
+      command: terraform init
+      args:
+        chdir: "{{ terraform_dir }}"
+      environment:
+        AWS_DEFAULT_REGION: "{{ aws_region }}"
+
+    - name: Run terraform plan
+      command: terraform plan
+      args:
+        chdir: "{{ terraform_dir }}"
+      environment:
+        AWS_DEFAULT_REGION: "{{ aws_region }}"
+        AWS_ACCESS_KEY_ID: "{{ lookup('env', 'AWS_ACCESS_KEY_ID') }}"
+        AWS_SECRET_ACCESS_KEY: "{{ lookup('env', 'AWS_SECRET_ACCESS_KEY') }}"
+        AWS_SESSION_TOKEN: "{{ lookup('env', 'AWS_SESSION_TOKEN') }}"
+
+    - name: Run terraform apply
+      command: terraform apply -auto-approve
+      args:
+        chdir: "{{ terraform_dir }}"
+      environment:
+        AWS_DEFAULT_REGION: "{{ aws_region }}"
+        AWS_ACCESS_KEY_ID: "{{ lookup('env', 'AWS_ACCESS_KEY_ID') }}"
+        AWS_SECRET_ACCESS_KEY: "{{ lookup('env', 'AWS_SECRET_ACCESS_KEY') }}"
+        AWS_SESSION_TOKEN: "{{ lookup('env', 'AWS_SESSION_TOKEN') }}"
+
+    - name: Show terraform outputs
+      command: terraform output
+      args:
+        chdir: "{{ terraform_dir }}"
+      register: terraform_output
+      environment:
+        AWS_DEFAULT_REGION: "{{ aws_region }}"
+        AWS_ACCESS_KEY_ID: "{{ lookup('env', 'AWS_ACCESS_KEY_ID') }}"
+        AWS_SECRET_ACCESS_KEY: "{{ lookup('env', 'AWS_SECRET_ACCESS_KEY') }}"
+        AWS_SESSION_TOKEN: "{{ lookup('env', 'AWS_SESSION_TOKEN') }}"
+
+    - name: Print terraform outputs
+      debug:
+        var: terraform_output.stdout_lines

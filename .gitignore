@@ -1,0 +1,25 @@
+# macOS
+.DS_Store
+
+# Terraform state and local caches
+*.tfstate
+*.tfstate.*
+.terraform/
+crash.log
+
+# Terraform variable files / secrets
+*.tfvars
+*.tfvars.json
+
+# Local credentials
+aws-creds.sh
+*.pem
+*.key
+
+# Python / Ansible leftovers
+__pycache__/
+*.retry
+
+# IDE/editor
+.vscode/
+.idea/
